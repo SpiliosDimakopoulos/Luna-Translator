@@ -53,6 +53,35 @@ func TestPublicConfigGeminiProvider(t *testing.T) {
 	t.Fatal("gemini provider missing from /api/config")
 }
 
+func TestPublicConfigReportsGeminiVoiceReplication(t *testing.T) {
+	for voice, want := range map[string]bool{"": true, "  ": true, "Kore": false, "bad voice!": false} {
+		app, err := New(Config{DataDir: t.TempDir(), GeminiKey: "fixture-gemini-key", GeminiVoice: voice})
+		if err != nil {
+			t.Fatal(err)
+		}
+		res := httptest.NewRecorder()
+		app.ServeHTTP(res, httptest.NewRequest("GET", "/api/config", nil))
+		var got struct {
+			VoiceClone bool
+			Providers  []struct {
+				ID         string
+				VoiceClone bool
+			}
+		}
+		if err := json.Unmarshal(res.Body.Bytes(), &got); res.Code != http.StatusOK || err != nil {
+			t.Fatalf("read config: %d %v", res.Code, err)
+		}
+		for _, p := range got.Providers {
+			if wantProvider := p.ID == "gemini" && want; p.VoiceClone != wantProvider {
+				t.Errorf("voice %q: %s voiceClone = %v, want %v", voice, p.ID, p.VoiceClone, wantProvider)
+			}
+		}
+		if got.VoiceClone != want {
+			t.Errorf("voice %q: voiceClone = %v, want %v", voice, got.VoiceClone, want)
+		}
+	}
+}
+
 // geminiMock serves a Gemini Live upstream. Each connection records its target language and
 // received audio; on audioStreamEnd it replies with transcripts and 24 kHz audio unique to
 // that language, then closes cleanly. failLang makes that language's session return an error.
@@ -209,6 +238,9 @@ func TestGeminiCommunityStreamEndToEnd(t *testing.T) {
 		case "audio_config":
 			r.rate = e.SampleRate
 		case "state":
+			if e.State == "ready" && e.VoiceMode != "clone" {
+				t.Fatalf("ready voiceMode = %q, want clone", e.VoiceMode)
+			}
 			if e.State == "finished" {
 				finished++
 			}

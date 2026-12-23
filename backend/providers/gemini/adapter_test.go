@@ -197,6 +197,9 @@ func TestAdapterRunEndToEndMock(t *testing.T) {
 		case "audio_config":
 			seen["audio_config"] = ev.SampleRate == 24000
 		case "state":
+			if ev.State == "ready" && ev.VoiceMode != "clone" {
+				t.Fatalf("ready voiceMode = %q, want clone", ev.VoiceMode)
+			}
 			seen[ev.State] = true
 		case "source_done":
 			seen[ev.Type] = ev.Text == "Good morning."

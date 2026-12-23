@@ -382,7 +382,7 @@ function OwnedConversationShowcase({ audioDevices, fontSize, sessionMode, meetin
     settings={drawer} onSettingsClose={() => setLanguageOpen(null)} toolbar={<p className="conversation-idle-languages">{CONVERSATION_LANGUAGE_OPTIONS.find(option => option.value === sides.top.language)?.label} ⇄ {CONVERSATION_LANGUAGE_OPTIONS.find(option => option.value === sides.bottom.language)?.label}</p>}
     homeModes={<HomeModeSwitch value="conversation" disabled={started || changing} meetingAvailable={meetingAvailable} onChange={onHomeModeChange} />}
     notice={notice || session.error || audioDevices.error || (!ready ? health.reason || (loadFailed ? '无法读取服务配置，请刷新重试。' : '') : '')}
-    infoNotice={changing ? '正在切换收音，上一句完成后继续。' : saving ? '正在保存本场对话…' : session.sourceWarning || (micSilence.warning ? translate(MIC_SILENCE_WARNING_KEY) : undefined)}
+    infoNotice={changing ? '正在切换收音，上一句完成后继续。' : saving ? '正在保存本场对话…' : session.sourceWarning || (micSilence.warning ? translate(MIC_SILENCE_WARNING_KEY) : undefined) || (provider?.voiceClone ? translate('已开启音色克隆，译音使用本次说话的音色。') : undefined)}
     welcomeTitle="面对面对话" welcomeSubtitle="双方设备与播放音量可分别设置" hasContent={allRows.length > 0} controlDisabled={!ready || changing} pauseDisabled={changing || session.inputDeviceSwitching}
     onModeChange={() => undefined} onControl={() => switchTurn(speaker)} onMute={() => setMuted(value => !value)} startLabel="开始对话"
     onPause={() => { void pauseOrResume() }}

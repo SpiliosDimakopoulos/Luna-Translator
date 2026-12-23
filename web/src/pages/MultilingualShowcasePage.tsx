@@ -3008,7 +3008,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
       busy={busy}
       restoreHeader={completionRequested}
       infoNotice={session.completionReason === 'session_time_limit' ? sessionTimeLimitNotice
-        : session.sourceWarning || (micSilence.warning ? translate(MIC_SILENCE_WARNING_KEY) : undefined) || (config?.consumerVoiceCloneRequired ? '已开启音色克隆，译音使用本次说话的音色。' : undefined)}
+        : session.sourceWarning || (micSilence.warning ? translate(MIC_SILENCE_WARNING_KEY) : undefined) || (config?.consumerVoiceCloneRequired || effectiveVoiceClone ? translate('已开启音色克隆，译音使用本次说话的音色。') : undefined)}
       infoNoticeDismissible={Boolean(canaryUi && config?.consumerVoiceCloneRequired && !session.sourceWarning && !micSilence.warning && session.completionReason !== 'session_time_limit')}
       endingNotice={sessionEnding.notice}
       liveSnapshot={sessionMode === 'consumer' && config?.community !== true && session.parentSessionID ? { ...(checkpointInput || { sessionId: session.parentSessionID, sourceLanguage, targetLanguage: targetLanguages[0], durationMs: 0, sourceText: '', translationText: '', units: [] }), units: Object.entries(rowsByPrimaryLanguage).flatMap(([layoutLanguage, layoutRows]) => layoutRows.map(row => ({ id: row.id, source: row.source, text: row.translations[layoutLanguage] || '', translations: row.translations, startMs: row.startMs, outputAudioStarts: row.outputAudioStarts, outputAudioEnds: row.outputAudioEnds, layoutLanguage }))), targetLanguages } : undefined}

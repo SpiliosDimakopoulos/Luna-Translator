@@ -24,7 +24,7 @@ function CanaryAIConsentHost() {
     <div className="ai-consent-content"><h2 id="ai-consent-title"><LocalizedText source="AI 数据授权" /></h2>
       <p>同传需要将您的语音、识别原文、目标语言，以及您配置的热词和自定义翻译提示词发送给 {AI_PROCESSOR}，用于语音识别、翻译和生成译音。</p>
       <p>处理仅用于完成本次同传；不会用于身份识别。拒绝授权仍可浏览页面和查看历史，无法发起真实 AI 同传。模拟模式的音频仅进入本机社区后端。</p>
-      <p>声音克隆涉及音色特征处理，仍遵循对应模式的独立告知和选择；本授权不会代替或开启声音克隆。</p>
+      <p>声音克隆涉及音色特征处理。使用 Google Gemini 且此部署未设置预设音色时，译音将复刻您的声音，同意本授权即同意这一声音复刻；如不同意，请暂不授权。其他声音克隆功能仍遵循对应模式的独立告知和选择。</p>
       <p>您可在「社区版设置 → AI 数据授权」撤销。撤销后正在发送的语音将立即停止，已有字幕和已接收音频会安全收尾。</p>
       <p>详见<a href="/legal/privacy-policy" target="_blank" rel="noreferrer">《隐私政策》</a>。</p>
       {withdrawalError && <p role="alert" className="ai-consent-error">{withdrawalError}</p>}

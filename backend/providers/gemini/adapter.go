@@ -87,6 +87,10 @@ func (a Adapter) Ready() bool {
 	return strings.TrimSpace(a.APIKey) != ""
 }
 
+func (a Adapter) ReplicatesVoice() bool {
+	return strings.TrimSpace(a.Voice) == ""
+}
+
 func (a Adapter) effectiveModel() string {
 	model := strings.TrimPrefix(strings.TrimSpace(a.Model), "models/")
 	if model == "" {
@@ -413,7 +417,7 @@ func (a Adapter) readEvents(
 	state *sessionTracker,
 	textOnly bool,
 ) error {
-	normalizer := &streamNormalizer{textOnly: textOnly}
+	normalizer := &streamNormalizer{textOnly: textOnly, replicatesVoice: a.ReplicatesVoice()}
 	for {
 		_, message, err := conn.ReadMessage()
 		if err != nil {
@@ -613,6 +617,7 @@ func (s *sessionTracker) get(f func() bool) bool {
 // messages onto core.Event values.
 type streamNormalizer struct {
 	textOnly             bool
+	replicatesVoice      bool
 	pending              bool // output generation in flight (cleared by turnComplete/interrupted)
 	segmentUsed          bool // current segment has audio or text, so it must not be skipped
 	interrupted          bool // segment was interrupted; its ID is kept until turnComplete or the next generation
@@ -626,7 +631,7 @@ type streamNormalizer struct {
 func (n *streamNormalizer) normalize(payload map[string]any) []core.Event {
 	var out []core.Event
 	if _, ok := payload["setupComplete"]; ok {
-		out = append(out, core.Event{Type: "state", State: "ready", VoiceMode: "default"})
+		out = append(out, core.Event{Type: "state", State: "ready", VoiceMode: core.VoiceModeForClone(n.replicatesVoice)})
 		if !n.textOnly {
 			// Published before the setup gate opens so clients see a stable ready/audio_config order.
 			out = append(out, core.Event{Type: "audio_config", SampleRate: outputSampleRate})

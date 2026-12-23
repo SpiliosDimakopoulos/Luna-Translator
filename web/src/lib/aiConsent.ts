@@ -1,8 +1,8 @@
 import { analyticsAccountId } from '@simultrans/ui-shared/src/lib/analyticsConsent'
 import { getConsumerSessionRevision, subscribeConsumerSession } from '@simultrans/ui-shared/src/lib/consumerSession'
 
-export const AI_CONSENT_VERSION = '2026-09-21'
-export const AI_PROCESSOR = '此部署管理员配置的模型服务商（Luna / 阿里云百炼）'
+export const AI_CONSENT_VERSION = '2026-12-23'
+export const AI_PROCESSOR = '此部署管理员配置的模型服务商（Luna / 阿里云百炼 / OpenAI / Google Gemini）'
 const PREFIX = 'simultrans.ai-consent.v1:'
 const CHANNEL = 'simultrans.ai-consent.v1'
 type Receipt = { version: string; timestamp: number }

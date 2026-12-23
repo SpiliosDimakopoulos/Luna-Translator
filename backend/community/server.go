@@ -350,6 +350,7 @@ func (a *App) routes() {
 func (a *App) publicConfig(w http.ResponseWriter, r *http.Request) {
 	providers := []map[string]any{}
 	defaultID := ""
+	anyVoiceClone := false
 	for _, id := range []string{"demo", "luna", "openai", "gemini", "aliyun"} {
 		if p := a.providers[id]; p != nil {
 			ready := p.Ready()
@@ -364,8 +365,11 @@ func (a *App) publicConfig(w http.ResponseWriter, r *http.Request) {
 			if m := strings.TrimSpace(a.cfg.GeminiModel); m != "" {
 				geminiLabel = "Gemini Live (" + m + ")"
 			}
+			replicator, ok := p.(interface{ ReplicatesVoice() bool })
+			voiceClone := ready && ok && replicator.ReplicatesVoice()
+			anyVoiceClone = anyVoiceClone || voiceClone
 			entry := map[string]any{
-				"id": id, "ready": ready, "configured": ready, "voiceClone": false,
+				"id": id, "ready": ready, "configured": ready, "voiceClone": voiceClone,
 				"model":  map[string]string{"demo": "模拟体验（非真实翻译）", "luna": "LunaLT Flash v3", "openai": openaiLabel, "gemini": geminiLabel, "aliyun": "Qwen LiveTranslate"}[id],
 				"reason": "Configure provider credentials in the backend .env",
 			}
@@ -380,7 +384,7 @@ func (a *App) publicConfig(w http.ResponseWriter, r *http.Request) {
 			providers = append(providers, entry)
 		}
 	}
-	respond(w, 200, map[string]any{"defaultProvider": defaultID, "providers": providers, "configured": true, "voiceClone": false, "consumerVoiceCloneRequired": false, "historySharing": false, "annotationStorage": false, "annotationV2Storage": false, "buildSha": a.cfg.Build, "eventSchemaVersion": 1, "community": true, "demo": a.cfg.Demo, "sourceAsrConfigured": a.asr.Ready(), "consumerSourceLanguages": []string{"zh", "en"}, "consumerTargetLanguages": commonTargetLanguages})
+	respond(w, 200, map[string]any{"defaultProvider": defaultID, "providers": providers, "configured": true, "voiceClone": anyVoiceClone, "consumerVoiceCloneRequired": false, "historySharing": false, "annotationStorage": false, "annotationV2Storage": false, "buildSha": a.cfg.Build, "eventSchemaVersion": 1, "community": true, "demo": a.cfg.Demo, "sourceAsrConfigured": a.asr.Ready(), "consumerSourceLanguages": []string{"zh", "en"}, "consumerTargetLanguages": commonTargetLanguages})
 }
 func (a *App) preflight(w http.ResponseWriter, r *http.Request) {
 	var b struct{ Provider string }
