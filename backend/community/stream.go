@@ -215,6 +215,7 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 	_ = ws.SetReadDeadline(time.Time{})
 	ctx, cancel := context.WithTimeout(r.Context(), sessionTimeout)
 	defer cancel()
+	startedAt := time.Now()
 	go func() { <-ctx.Done(); _ = ws.Close() }()
 	incoming := make(chan packet, 16)
 	go func() {
@@ -351,7 +352,10 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}()
-	_ = ws.WriteJSON(map[string]any{"type": "session_started", "sessionId": frame.SessionID, "eventSchemaVersion": 1})
+	_ = ws.WriteJSON(map[string]any{
+		"type": "session_started", "sessionId": frame.SessionID, "eventSchemaVersion": 1,
+		"timeLimitMs": sessionTimeout.Milliseconds(), "startedAtMs": startedAt.UnixMilli(),
+	})
 	a.overlay.publish(overlayEvent{
 		Type:            "session_started",
 		SessionID:       frame.SessionID,
