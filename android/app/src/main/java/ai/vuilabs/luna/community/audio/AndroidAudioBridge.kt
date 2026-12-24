@@ -95,17 +95,18 @@ class AndroidAudioBridge {
                 ) play@{ chunk ->
                     val track = ensureTrack(chunk.sampleRate) ?: return@play
                     val data = chunk.pcm16
+                    var output = track // rebuild() replaces it
                     writer.write(
                         size = data.size,
                         active = { playing.get() },
                         now = { SystemClock.elapsedRealtime() },
                         wait = { Thread.sleep(10) },
                         write = { offset, remaining ->
-                            track.write(data, offset, remaining, AudioTrack.WRITE_BLOCKING)
+                            output.write(data, offset, remaining, AudioTrack.WRITE_BLOCKING)
                         },
                         rebuild = {
                             releaseTrack()
-                            ensureTrack(chunk.sampleRate) != null
+                            ensureTrack(chunk.sampleRate)?.also { output = it } != null
                         },
                     )
                 }
